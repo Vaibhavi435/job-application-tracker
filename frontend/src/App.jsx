@@ -25,14 +25,18 @@ export default function App() {
     const res = await fetch(API + path, { method, headers, body: body && JSON.stringify(body) });
     const data = res.status === 204 ? null : await res.json();
     if (!res.ok) {
-      if (res.status === 401 && token) logout();
-      setMsg(JSON.stringify(data));
+      const expired = res.status === 401 && token;
+      if (expired) logout();
+      setMsg(
+        expired
+          ? "Session expired. Please log in again."
+          : data.detail || Object.values(data).flat().join(" ")
+      );
       throw new Error("API error");
     }
     setMsg("");
     return data;
   }
-
   const load = () =>
     api(`/jobs/?search=${encodeURIComponent(search)}&status=${filter}`).then(setJobs);
 
